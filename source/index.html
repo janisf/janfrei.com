@@ -94,10 +94,10 @@
 <script>
 (() => {
   /* ---------- Contact card (vCard) ---------- */
-  // EDIT: fill these in to include them in the saved contact (leave '' to skip).
+  // EDIT: fill these in to include them in the saved contact (leave '' / [] to skip).
   const CONTACT = {
     email: '',
-    phone: '',          // e.g. '+66...'
+    phones: ['+66957599591', '+37257570385'],   // Thailand, Estonia
   };
   document.getElementById('save-contact').addEventListener('click', () => {
     const lines = [
@@ -105,7 +105,7 @@
       'N:Freimann;Janis;;;', 'FN:Janis Freimann',
       'ORG:Realode', 'TITLE:Founder & Technical Director',
       CONTACT.email && 'EMAIL;TYPE=INTERNET:' + CONTACT.email,
-      CONTACT.phone && 'TEL;TYPE=CELL:' + CONTACT.phone,
+      ...CONTACT.phones.map(p => 'TEL;TYPE=CELL:' + p),
       'URL:https://janfrei.com', 'URL:https://realode.co',
       'X-SOCIALPROFILE;TYPE=linkedin:https://www.linkedin.com/in/janisfreimann/',
       'X-SOCIALPROFILE;TYPE=x:https://x.com/janisfreimann',
