@@ -2,17 +2,17 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-    [v-cloak] {
-        visibility: hidden;
+@layer components {
+    /* Utilities on the element (e.g. bg-accent, hover:bg-telegram) override these,
+       since the utilities layer comes after the components layer. */
+
+    /* Call-to-action button (secondary look by default) */
+    .btn {
+        @apply flex min-h-[52px] w-full items-center justify-center rounded-xl border border-line bg-white px-4 py-3 text-center font-semibold leading-tight text-ink shadow-sm active:scale-[.99];
     }
 
-    #social-media-links svg path {
-        @apply fill-gray-800;
-    }
-
-    #social-media-links a:hover svg path,
-    #social-media-links a:focus-visible svg path {
-        @apply fill-white;
+    /* Round social icon link; the brand background is set per link */
+    .social-link {
+        @apply grid size-[46px] place-items-center rounded-full border border-line bg-white text-gray-800 transition-colors duration-300 hover:text-white focus-visible:text-white active:text-white;
     }
 }

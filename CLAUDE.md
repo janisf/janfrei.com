@@ -4,14 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is a static website for janfrei.com - a personal profile/landing page built with TailwindCSS and Vue.js. The site is deployed to GitHub Pages.
+This is a static website for janfrei.com - a personal profile/landing page built with TailwindCSS and plain HTML (no JavaScript framework). The site is deployed to GitHub Pages.
 
 ## Build System
 
 This project uses **npm scripts** with TailwindCSS CLI for building and watching files.
 
 ### Node.js Version:
-- Node.js 20 (specified in [.nvmrc](.nvmrc))
+- Node.js 24 (specified in [.nvmrc](.nvmrc); CI reads the same file)
 - Use `nvm use` to switch to the correct version locally
 
 ### Key directories:
@@ -53,34 +53,31 @@ The build script:
 The project uses **TailwindCSS 3.x** with custom color extensions for social media branding.
 
 ### Custom colors (in [tailwind.config.js](tailwind.config.js)):
-- `facebook`, `linkedin`, `github`, `instagram`, `telegram`, `twitter`, `nomadlist`, `threads`
+- Social brand colours: `facebook`, `linkedin`, `github`, `instagram`, `telegram`, `nomadlist`, `x`, `codeable`
+- Page palette: `cream`, `ink`, `muted`, `faint`, `line`, `accent`, `accent-ink`, `accent-text`
 
 ### CSS structure:
-- [source/css/main.css](source/css/main.css) - Contains Tailwind directives and custom styles for social media icon hover states
-- Tailwind's `@layer base` is used for component-specific styles (social media SVG fills)
+- [source/css/main.css](source/css/main.css) - Tailwind directives and two components in `@layer components`: `.btn` (call-to-action buttons) and `.social-link` (round social icon links)
+- Everything else is utility classes in the HTML. Social icons use `fill-current`, so their colour follows the link's `text-*` / `hover:text-*` classes
 
 ## Frontend Architecture
 
-The page uses a minimal Vue.js 3 setup (CDN-loaded from UNPKG):
-- Vue.js loads from UNPKG CDN with preconnect for optimal performance
-- Vue app mounts to `#social-media-links` after DOM is ready
-- Social media data is defined inline in the HTML (`socialMedia` array)
-- Each social item includes: `url`, `icon` (SVG string), `color` (Tailwind hover classes), and `label` (for accessibility)
-- Scripts are loaded at the end of `<body>` for optimal First Contentful Paint (FCP)
-
-When editing social media links or icons, modify the `socialMedia` array in [source/index.html](source/index.html).
+The page is static HTML; all content, including the social links, is in the markup so crawlers see it without running JavaScript.
+- Social links live in the `<nav aria-label="Social profiles">` in [source/index.html](source/index.html). Each is an `<a class="social-link hover:bg-<brand> focus-visible:bg-<brand> active:bg-<brand>">` with an `aria-label` and an inline SVG marked `aria-hidden="true"`. The brand colours are defined in [tailwind.config.js](tailwind.config.js).
+- When adding a profile link, also add its URL to the JSON-LD `sameAs` list in the `<head>`.
+- A small inline script at the end of `<body>` handles the "Save my contact" vCard download and the hidden QR overlay (triple tap or `Q`). Google Analytics (gtag) is the only external script.
 
 ## Deployment
 
 The site deploys automatically to GitHub Pages via GitHub Actions ([.github/workflows/static.yml](.github/workflows/static.yml)):
 - Trigger: Push to `main` branch
-- CI installs Node.js 20 and dependencies with `npm ci`
+- CI installs Node.js (version from `.nvmrc`) and dependencies with `npm ci`
 - CI runs `npm run build` to generate the `build/` directory (including CSS compilation, version replacement, and WebP generation)
 - CI uploads and deploys the `build/` directory to GitHub Pages
 
 **Performance optimizations**:
-- Vue.js is loaded from UNPKG CDN (not bundled) with `preconnect` for faster connection
-- All JavaScript loads at the end of `<body>` for optimal FCP
+- No JavaScript framework; the inline script runs at the end of `<body>` and gtag loads `async`
+- The avatar is preloaded with `imagesrcset` matching its `<picture>` sources
 - CSS is the only render-blocking resource
 
 **Workflow**: Edit `source/` → Commit to `main` branch → Push → GitHub Actions automatically builds and deploys
