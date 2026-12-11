@@ -97,4 +97,10 @@ Profile images use responsive formats:
 - Source images: JPG files in `source/assets/` (e.g., `profile-2025.jpg`, `profile-2025@0.5x.jpg`)
 - Build process automatically generates WebP versions using `sharp-cli` at 85% quality
 - HTML uses `<picture>` tags with WebP as primary format and JPG as fallback
-- 1x and 2x resolution variants for retina displays
+- 1x and 2x resolution variants for retina displays (70 px and 140 px)
+
+All photos come from one 1000×1000 original, kept outside the repo. It is in Apple's wide-gamut colour profile, so it is converted to sRGB before resizing, and the outputs carry no metadata.
+
+Other images in `source/assets/`, linked in the `<head>` with `?v=__VERSION__`:
+- Website icons: `favicon-48.png` and `favicon-192.png` (round face crop with transparent corners; sizes are multiples of 48 px as Google Search asks), and `apple-touch-icon.png` (180 px square; iOS rounds the corners). They are PNG because iOS home-screen icons must be PNG and the round crop needs transparency
+- Share image: `og-image.jpg`, 1200×630, used for `og:image` and the large X card
