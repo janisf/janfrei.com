@@ -2,17 +2,126 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+    /* Colour theme. By default the page follows the system setting; the switch
+       forces one with data-theme="light" | "dark" on <html> (kept in localStorage,
+       applied by the inline script in <head> before first paint). */
+    :root {
+        color-scheme: light dark;
+        --page: light-dark(#ffffff, #0c0a09);
+        --card: light-dark(#ffffff, #1c1917);
+        --ink: light-dark(#111827, #fafaf9);
+        --muted: light-dark(#4b5563, #a8a29e);
+        --soft: light-dark(#f9fafb, #262220);
+        --tile: light-dark(#f3f4f6, #292524);
+        --icon: light-dark(#4b5563, #d6d3d1);
+        --hair: light-dark(rgb(17 24 39 / .07), rgb(255 255 255 / .08));
+        --wash: light-dark(rgb(17 24 39 / .03), rgb(255 255 255 / .04));
+        --handle: light-dark(#b45309, #fbbf24);
+        --shadow-card:
+            0 0 0 1px light-dark(rgb(17 24 39 / .05), rgb(255 255 255 / .07)),
+            0 1px 2px light-dark(rgb(17 24 39 / .05), transparent),
+            0 12px 24px -12px light-dark(rgb(17 24 39 / .12), transparent),
+            0 48px 96px -40px light-dark(rgb(120 53 15 / .35), rgb(0 0 0 / .9));
+        /* Theme switch, sitting on the amber band */
+        --switch-track: light-dark(rgb(255 255 255 / .5), #1c1917);
+        --switch-edge: light-dark(rgb(120 53 15 / .2), rgb(255 255 255 / .12));
+        --switch-icon: light-dark(#92400e, #a8a29e);
+        --switch-knob: light-dark(#ffffff, #44403c);
+        --switch-on: light-dark(#b45309, #fbbf24);
+    }
+    :root[data-theme="light"] { color-scheme: light; }
+    :root[data-theme="dark"] { color-scheme: dark; }
+
+    /* Browsers without light-dark() (before 2024) get the light theme and no switch */
+    @supports not (color: light-dark(#000, #fff)) {
+        :root {
+            --page: #ffffff; --card: #ffffff; --ink: #111827; --muted: #4b5563;
+            --soft: #f9fafb; --tile: #f3f4f6; --icon: #4b5563; --handle: #b45309;
+            --hair: rgb(17 24 39 / .07); --wash: rgb(17 24 39 / .03);
+            --shadow-card: 0 0 0 1px rgb(17 24 39 / .05), 0 12px 24px -12px rgb(17 24 39 / .12), 0 48px 96px -40px rgb(120 53 15 / .35);
+        }
+        .theme-switch { display: none; }
+    }
+}
+
 @layer components {
-    /* Utilities on the element (e.g. bg-accent, hover:bg-telegram) override these,
+    /* Utilities on the element (e.g. hover:bg-telegram) override these,
        since the utilities layer comes after the components layer. */
 
-    /* Call-to-action button (secondary look by default) */
-    .btn {
-        @apply flex min-h-[52px] w-full items-center justify-center rounded-xl border border-line bg-white px-4 py-3 text-center font-semibold leading-tight text-ink shadow-sm active:scale-[.99];
+    /* Angled amber band behind the card: two close ambers and a fine grain */
+    .band {
+        @apply pointer-events-none absolute inset-x-0 -top-[150px] h-[290px] -skew-y-6;
+        background-image:
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E"),
+            linear-gradient(100deg, #fcd059 0%, theme('colors.accent') 55%);
+        background-blend-mode: multiply, normal;
     }
 
-    /* Round social icon link; the brand background is set per link */
-    .social-link {
-        @apply grid size-[46px] place-items-center rounded-full border border-line bg-white text-gray-800 transition-colors duration-300 hover:text-white focus-visible:text-white active:text-white;
+    /* Light / system / dark: three radios in a pill, with a knob that slides */
+    .theme-switch {
+        @apply relative flex rounded-full p-[3px];
+        background: var(--switch-track);
+        box-shadow: inset 0 0 0 1px var(--switch-edge), inset 0 1px 2px rgb(0 0 0 / .12);
     }
+    .theme-switch label {
+        @apply relative z-10 grid size-9 cursor-pointer place-items-center rounded-full transition-colors duration-200;
+        color: var(--switch-icon);
+    }
+    .theme-switch label:has(:focus-visible) {
+        @apply outline outline-2 outline-offset-1;
+        outline-color: var(--ink);
+    }
+    .theme-knob {
+        @apply absolute left-[3px] top-[3px] size-9 translate-x-full rounded-full transition-transform duration-200 motion-reduce:transition-none;
+        background: var(--switch-knob);
+        box-shadow: 0 1px 3px rgb(0 0 0 / .25), 0 0 0 .5px rgb(0 0 0 / .08);
+    }
+    :root[data-theme="light"] .theme-knob { --tw-translate-x: 0px; }
+    :root[data-theme="dark"] .theme-knob { --tw-translate-x: 200%; }
+    :root:not([data-theme]) .theme-switch [data-mode="system"],
+    :root[data-theme="light"] .theme-switch [data-mode="light"],
+    :root[data-theme="dark"] .theme-switch [data-mode="dark"] {
+        color: var(--switch-on);
+    }
+
+    /* "Save my contact" */
+    .btn-primary {
+        @apply flex min-h-[60px] w-full items-center gap-3.5 rounded-2xl bg-accent px-[18px] py-3 text-left text-[#1f1300] transition duration-150 hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:translate-y-px active:scale-[.99];
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), inset 0 -2px 0 rgb(146 64 14 / .18), 0 12px 24px -12px rgb(217 119 6 / .6);
+    }
+
+    /* One row of the "My Contacts" list */
+    .contact-link {
+        @apply flex items-center gap-3 px-4 py-3 transition-colors hover:bg-[--wash];
+    }
+    .contact-link + .contact-link { border-top: 1px solid var(--hair); }
+    .contact-link > svg { @apply size-4 shrink-0 text-muted transition-transform duration-200 motion-reduce:transition-none; }
+    .contact-link:hover > svg { transform: translate(2px, -2px); }
+
+    /* Emoji in a small tile, for the "About me" list */
+    .emoji {
+        @apply grid size-7 shrink-0 place-items-center rounded-lg bg-soft text-sm leading-none shadow-hair;
+    }
+
+    /* Social icon tile; the brand background is set per link */
+    .social-link {
+        @apply flex h-14 items-center justify-center rounded-[14px] bg-tile text-icon shadow-hair transition duration-200 hover:-translate-y-0.5 hover:text-white hover:shadow-lg focus-visible:text-white active:text-white motion-reduce:transition-none motion-reduce:hover:translate-y-0;
+    }
+
+    /* The card's sections rise in one after another on load */
+    .card > * { animation: rise .45s cubic-bezier(.2, .7, .2, 1) backwards; }
+    .card > :nth-child(2) { animation-delay: 40ms; }
+    .card > :nth-child(3) { animation-delay: 80ms; }
+    .card > :nth-child(4) { animation-delay: 120ms; }
+    .card > :nth-child(5) { animation-delay: 160ms; }
+    .card > :nth-child(6) { animation-delay: 200ms; }
+    .card > :nth-child(7) { animation-delay: 240ms; }
+    @media (prefers-reduced-motion: reduce) {
+        .card > * { animation: none; }
+    }
+}
+
+@keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
 }

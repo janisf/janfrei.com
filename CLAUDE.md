@@ -53,11 +53,18 @@ The build script:
 The project uses **TailwindCSS 3.x** with custom color extensions for social media branding.
 
 ### Custom colors (in [tailwind.config.js](tailwind.config.js)):
-- Social brand colours: `facebook`, `linkedin`, `github`, `instagram`, `telegram`, `nomadlist`, `x`, `codeable`
-- Page palette: `cream`, `ink`, `muted`, `faint`, `line`, `accent`, `accent-ink`, `accent-text`
+- Social brand colours: `claude`, `linkedin`, `github`, `instagram`, `telegram`, `nomadlist`, `x`, `codeable`
+- Page palette: `page`, `card`, `ink`, `muted`, `soft`, `tile`, `icon`, `hair`, `handle`. These map to CSS variables in `main.css` that switch with the colour theme, so use them instead of fixed greys
+- `accent`: the amber of the band and the "Save my contact" button, the same in both themes
+- Shadows: `shadow-card` and `shadow-hair` (a 1px inset edge)
+- `future.hoverOnlyWhenSupported` is on: `hover:` styles apply only on devices that can hover
+
+### Colour theme:
+- Light and dark, following the system setting by default. The page header's switch (light / system / dark) forces one by setting `data-theme="light"` or `"dark"` on `<html>`, saved in `localStorage` as `theme`. A one-line script in `<head>` restores it before first paint
+- The variables in `main.css` use `light-dark()` with `color-scheme`. Browsers without `light-dark()` get the light theme and no switch (`@supports` fallback)
 
 ### CSS structure:
-- [source/css/main.css](source/css/main.css) - Tailwind directives and two components in `@layer components`: `.btn` (call-to-action buttons) and `.social-link` (round social icon links)
+- [source/css/main.css](source/css/main.css) - Tailwind directives, the theme variables in `@layer base`, and components in `@layer components`: `.band` (angled amber band with grain), `.theme-switch` / `.theme-knob`, `.btn-primary`, `.contact-link`, `.emoji`, `.social-link` (icon tiles), and the `.card` entrance animation (off under reduced motion)
 - Everything else is utility classes in the HTML. Social icons use `fill-current`, so their colour follows the link's `text-*` / `hover:text-*` classes
 
 ## Frontend Architecture
@@ -65,7 +72,7 @@ The project uses **TailwindCSS 3.x** with custom color extensions for social med
 The page is static HTML; all content, including the social links, is in the markup so crawlers see it without running JavaScript.
 - Social links live in the `<nav aria-label="Social profiles">` in [source/index.html](source/index.html). Each is an `<a class="social-link hover:bg-<brand> focus-visible:bg-<brand> active:bg-<brand>">` with an `aria-label` and an inline SVG marked `aria-hidden="true"`. The brand colours are defined in [tailwind.config.js](tailwind.config.js).
 - When adding a profile link, also add its URL to the JSON-LD `sameAs` list in the `<head>`.
-- A small inline script at the end of `<body>` handles the "Save my contact" vCard download and the hidden QR overlay (triple tap or `Q`). Google Analytics (gtag) is the only external script.
+- A small inline script at the end of `<body>` handles the "Save my contact" vCard download, the theme switch, the live "It's … in Bangkok" time (static fallback "Based in Bangkok"), and the hidden QR overlay (triple tap or `Q`). Google Analytics (gtag) is the only external script.
 
 ## Deployment
 
